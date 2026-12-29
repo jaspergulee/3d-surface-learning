@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- Contains three.js (MIT, three.js authors) and the fonts Fredoka and Wanted Sans (SIL Open Font License 1.1). The licenses are in the repository of this page, in demo/web. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landmarks that stay on the tooth</title>
+<meta name="description" content="Interactive demo of Surface Design, a 3D deep learning method for dental landmarks that cannot leave the surface of a scan.">
+<!-- what appears when the link is shared -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jaspergulee.github.io/3d-surface-learning/">
+<meta property="og:title" content="Landmarks that stay on the tooth">
+<meta property="og:description" content="Interactive demo of Surface Design, a 3D deep learning method for dental landmarks.">
+<meta property="og:image" content="https://jaspergulee.github.io/3d-surface-learning/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f47230'/%3E%3Ccircle cx='11' cy='11' r='4' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
+<style>{{style}}</style>
+</head>
+<body data-tab="overview">
+
+<div id="stage" class="wait" aria-busy="true" tabindex="0" role="application" aria-label="3D molar. Drag or use the arrow keys to turn it. On the Overview tab, click or press Enter to roll the marble.">
+  <div class="pair"><p><b>Along the surface</b>Surface Design</p><p><b>Straight line</b>as in offset voting</p></div>
+  <p class="bubble" id="tip">The inside of the tooth rules itself out. Along the surface, it is too far away.</p>
+  <p class="bubble" id="hint"><span>Click the tooth to roll the marble to the flag.</span><span hidden>Click a blue dot to move the flag.</span></p>
+  <svg id="tally" aria-hidden="true"><text class="big">average error <tspan>0.000</tspan> mm</text><text><tspan></tspan> mm off the surface</text>
+    <text class="big">landmark <tspan></tspan></text><text class="big">all nine landmarks</text><text class="phases"><tspan>score</tspan><tspan dx="11">start</tspan><tspan dx="11">arrow</tspan><tspan dx="11">roll</tspan></text></svg>
+  <p class="scale" aria-hidden="true"><i></i><span></span></p>
+  <p class="rolling" aria-hidden="true"><i></i></p>
+</div>
+
+<header>
+  <p class="name">Tooth landmark prediction</p>
+  <nav role="tablist" aria-label="Demo">
+    <button role="tab" id="tab-overview" aria-controls="overview" data-tab="overview">Overview</button>
+    <button role="tab" id="tab-voting" aria-controls="voting" data-tab="voting">Offset voting</button>
+    <button role="tab" id="tab-design" aria-controls="design" data-tab="design">Surface Design</button>
+    <button role="tab" id="tab-results" aria-controls="results" data-tab="results">Results</button>
+    <i class="here" aria-hidden="true"></i>
+  </nav>
+</header>
+
+<main>
+  <section id="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <h1>Landmarks that stay on the tooth</h1>
+    <p>3D deep learning models predict reference points on tooth scans, but the points often float off the surface. Surface Design keeps them on it.</p>
+    <div class="row"><button class="main" data-go="voting">See the gap</button></div>
+  </section>
+
+  <section id="voting" role="tabpanel" aria-labelledby="tab-voting" hidden>
+    <h2>Offset voting</h2>
+    <p>The usual way to predict a landmark, and where the gap comes from.</p>
+    <ol class="steps">
+      <li><button>Every vertex votes</button>
+        <div class="more"><div><p>A vote is the vertex’s position plus an offset from the network. In the trained PointNet the votes form a moved copy of the tooth.</p></div></div></li>
+      <li><button>The votes are averaged</button>
+        <div class="more"><div><p>The answer is the center of that copy, a free point in space.</p></div></div></li>
+      <li><button>The average floats</button>
+        <div class="more"><div><p>This one ends <b data-live="gap"></b> <span data-live="side"></span>. The average on {{scans}} real scans is {{pointnet.voting.gap}} mm.</p></div></div></li>
+      <li><button>Snapping closes only the gap</button>
+        <div class="more"><div><p>The nearest surface point is on the tooth, but still <b class="blue" data-live="left"></b> from the landmark. On real scans snapping takes the error from {{pointnet.voting.mean:.2f}} to {{pointnet.snapped.mean:.2f}} mm.</p></div></div></li>
+    </ol>
+    <div class="row"><button class="main" data-go="design">See how Surface Design solves this</button></div>
+  </section>
+
+  <section id="design" role="tabpanel" aria-labelledby="tab-design" hidden>
+    <h2>Surface Design</h2>
+    <p>The same network with a new training target and a new output.</p>
+    <ol class="steps">
+      <li><button>Score every vertex</button>
+        <div class="more"><div><p>The network scores each vertex by its distance to the landmark, measured along the surface. Offset voting works in straight lines instead.</p><small>Known as a geodesic heatmap</small></div></div></li>
+      <li><button>Start at the highest score</button>
+        <div class="more"><div><p>Raising the cut-off leaves one vertex. It is on the tooth, but still <b class="blue" data-live="before"></b> from the landmark.</p>
+          <label class="level"><input type="range" min="0" max="1000" value="0" aria-label="Score cut-off"><output></output></label></div></div></li>
+      <li><button>Collect votes within 1 mm</button>
+        <div class="more"><div><p>Each of the <b data-live="count"></b> vertices within 1 mm along the surface points to where it expects the landmark. Hover or tap one to see its score.</p><small>Known as tangent-plane offsets</small></div></div></li>
+      <li><button>Weigh the votes by score</button>
+        <div class="more"><div><p>Each vote weighs as much as its score. Added one by one, they settle on one arrow: a direction and a length.</p><small>Known as a weighted mean</small></div></div></li>
+      <li><button>Roll along the surface</button>
+        <div class="more"><div><p>Flown straight, the arrow would end <b data-live="lift"></b> off the tooth. The marble covers the <b>same length on the surface</b>.</p><small>Known as the exponential map</small></div></div></li>
+      <li><button>Store a triangle</button>
+        <div class="more"><div><p>The answer is a triangle and three weights, so it cannot leave the surface. This one is <b class="blue" data-live="error"></b> from the landmark. On real scans steps 3 to 6 take the error from {{pointnet.start:.2f}} to {{pointnet.design.mean:.2f}} mm.</p><small>Known as barycentric coordinates</small></div></div></li>
+    </ol>
+  </section>
+
+  <div class="player" hidden>
+    <button class="back" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <button class="play" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="p1" d="M9 6.5v11M15 6.5v11"/><path class="p2" d="M8.5 6l9 6-9 6z"/></svg></button>
+    <button class="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    <button class="again">Another example</button>
+  </div>
+
+  <section id="results" role="tabpanel" aria-labelledby="tab-results" hidden>
+    <h2>Results</h2>
+    <dl class="facts">
+      <div>
+        <svg viewBox="0 0 150 50" aria-hidden="true"><path d="M3 43Q40 33 76 39T147 37" class="ground"/><circle cx="42" cy="11" r="9" class="marble gray"/><path d="M42 23v12" class="drop"/><circle cx="108" cy="28" r="9" class="marble"/></svg>
+        <dt>off the surface, was {{diffusionnet.voting.gap}}–{{pointnet.voting.gap}}</dt><dd>0 mm</dd>
+      </div>
+      <div>
+        <svg viewBox="0 0 150 50" aria-hidden="true"><path d="M4 43H146M4 43V32M18.2 43v-6M32.4 43v-6M46.6 43v-6M60.8 43v-6M75 43V32M89.2 43v-6M103.4 43v-6M117.6 43v-6M131.8 43v-6M146 43V32" class="ruler"/><path d="M4 32V4l17 6.5L4 17" class="flag"/><circle cx="48" cy="24" r="9" class="marble"/></svg>
+        <dt>average error on a 1&nbsp;mm ruler</dt><dd>{{diffusionnet.design.mean:.2f}} mm</dd>
+      </div>
+      <div>
+        <svg viewBox="0 0 150 50" aria-hidden="true"><path d="M5 14H138" class="lane"/><circle cx="138" cy="14" r="8" class="marble gray"/><path d="M5 38H108" class="lane now"/><circle cx="108" cy="38" r="8" class="marble"/></svg>
+        <dt>less error than offset voting</dt><dd>{{diffusionnet.drop}}–{{pointnet.drop}}%</dd>
+      </div>
+    </dl>
+    <p>The simpler PointNet with Surface Design does slightly better than the stronger DiffusionNet without it.</p>
+    <div id="chart"></div>
+    <p class="small">{{scans}} scans, {{landmarks}} landmarks, 5-fold cross-validation. <span>Each marble stops at the average error of its landmark. Click a row to see it on the tooth.</span></p>
+  </section>
+</main>
+
+<footer>
+  <p class="made">Tooth made by code. Predictions in the demo are simulated to match the trained models.</p>
+  <p class="key"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M3 17V2l10 4-10 4" class="flag"/></svg>landmark <svg viewBox="0 0 16 18" aria-hidden="true"><circle cx="8" cy="10" r="6" class="marble"/></svg>prediction <span class="lines"><i></i>1 mm along the surface</span><span class="low"><i></i>score, low to high</span></p>
+</footer>
+
+<noscript><p class="none">This demo needs JavaScript.</p></noscript>
+<script>{{script}}</script>
+</body>
+</html>

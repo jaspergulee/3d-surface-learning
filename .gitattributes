@@ -1,0 +1,5 @@
+# The language bar on GitHub should show the code of the method. The demo explains it, and
+# DiffusionNet was written by others.
+demo/** linguist-documentation
+docs/** linguist-documentation
+surface_learning/diffusion_net/** linguist-vendored

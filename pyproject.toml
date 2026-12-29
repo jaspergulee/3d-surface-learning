@@ -1,0 +1,35 @@
+[project]
+name = "surface-learning"
+version = "1.0.0"
+description = "Landmarks that stay on the surface of a 3D tooth scan"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "torch>=2.4",
+    "trimesh>=4.4",
+    "potpourri3d>=1.2",
+    "pygeodesic>=0.1.10",
+    "robust-laplacian>=0.2",
+    "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+demo = ["playwright", "pymeshlab", "scikit-image"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["surface_learning", "surface_learning.diffusion_net"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["surface_learning/diffusion_net"]
