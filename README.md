@@ -13,11 +13,11 @@
   </a>
 </p>
 
-<p align="center">
-  <a href="https://jaspergulee.github.io/3d-surface-learning/"><b>Live demo</b></a>
+<h3 align="center">
+  <a href="https://jaspergulee.github.io/3d-surface-learning/">Live demo</a>
   &nbsp;·&nbsp;
-  <a href="https://jaspergulee.github.io/3d-surface-learning/slides.pdf"><b>Slides (PDF)</b></a>
-</p>
+  <a href="https://jaspergulee.github.io/3d-surface-learning/slides.pdf">Slides (PDF)</a>
+</h3>
 
 ## Problem
 
