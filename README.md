@@ -148,7 +148,7 @@ Thanks to Professor Yang, S., AI in Medical Informatics (AIM) Lab, Kyungpook Nat
 
 ## AI
 
-Claude Opus 5.6 (Anthropic) was used for coding: the cleaned research code, the demo page and the documentation.
+Claude Opus 5.6 (Anthropic) was used for coding and documentation.
 
 ## License
 
