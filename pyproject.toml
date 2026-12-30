@@ -3,7 +3,6 @@ name = "surface-learning"
 version = "1.0.0"
 description = "Landmarks that stay on the surface of a 3D tooth scan"
 readme = "README.md"
-license = "MIT"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",

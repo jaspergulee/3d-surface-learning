@@ -150,6 +150,6 @@ Thanks to Professor Yang, S., AI in Medical Informatics (AIM) Lab, Kyungpook Nat
 
 Claude Opus 5.6 (Anthropic) was used for coding and documentation.
 
-## License
+## Third-party licenses
 
-[MIT](LICENSE). The parts by others keep their own: [DiffusionNet](surface_learning/diffusion_net/LICENSE) and [three.js](demo/web/vendor/LICENSE) are MIT, the fonts of the demo page are under the SIL Open Font License 1.1.
+[DiffusionNet](surface_learning/diffusion_net/LICENSE) and [three.js](demo/web/vendor/LICENSE) are MIT, the fonts of the demo page are under the SIL Open Font License 1.1.
